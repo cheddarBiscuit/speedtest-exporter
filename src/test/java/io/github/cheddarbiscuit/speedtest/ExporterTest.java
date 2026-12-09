@@ -107,25 +107,27 @@ class ExporterTest {
         try {
             String base = "http://127.0.0.1:" + server.getAddress().getPort();
             HttpClient client = HttpClient.newHttpClient();
-            var response = get(client, base + "/metrics");
-            assertEquals(200, response.statusCode());
-            assertEquals("text/plain; version=0.0.4; charset=utf-8",
-                    response.headers().firstValue("Content-Type").orElseThrow());
+            var response = get(client, base + Exporter.METRICS_PATH);
+            assertEquals(Exporter.STATUS_OK, response.statusCode());
+            assertEquals(Exporter.CONTENT_TYPE_METRICS,
+                    response.headers().firstValue(Exporter.HEADER_CONTENT_TYPE).orElseThrow());
             String metrics = response.body();
-            assertEquals(6, metrics.lines().filter(line -> line.startsWith("# HELP ")).count());
-            assertEquals(6, metrics.lines().filter(line -> line.startsWith("# TYPE ")).count());
-            assertTrue(metrics.contains("speedtest_server_id 1234.0\n"));
-            assertTrue(metrics.contains("speedtest_jitter_latency_milliseconds 0.5\n"));
-            assertTrue(metrics.contains("speedtest_ping_latency_milliseconds 12.3\n"));
-            assertTrue(metrics.contains("speedtest_download_bits_per_second 1.0E8\n"));
-            assertTrue(metrics.contains("speedtest_upload_bits_per_second 2.0E7\n"));
-            assertTrue(metrics.endsWith("speedtest_up 1.0\n"));
-            assertEquals(200, get(client, base + "/").statusCode());
-            assertEquals(404, get(client, base + "/metrics-extra").statusCode());
-            var post = client.send(HttpRequest.newBuilder(URI.create(base + "/metrics"))
+            assertEquals(6, metrics.lines().filter(line -> line.startsWith(Metrics.HELP_PREFIX)).count());
+            assertEquals(6, metrics.lines().filter(line -> line.startsWith(Metrics.TYPE_PREFIX)).count());
+            assertTrue(metrics.contains(Metrics.SERVER_NAME + " 1234.0\n"));
+            assertTrue(metrics.contains(Metrics.JITTER_NAME + " 0.5\n"));
+            assertTrue(metrics.contains(Metrics.PING_NAME + " 12.3\n"));
+            assertTrue(metrics.contains(Metrics.DOWNLOAD_NAME + " 1.0E8\n"));
+            assertTrue(metrics.contains(Metrics.UPLOAD_NAME + " 2.0E7\n"));
+            assertTrue(metrics.endsWith(Metrics.UP_NAME + " 1.0\n"));
+            assertEquals(Exporter.STATUS_OK, get(client, base + Exporter.ROOT_PATH).statusCode());
+            assertEquals(Exporter.STATUS_NOT_FOUND,
+                    get(client, base + Exporter.METRICS_PATH + "-extra").statusCode());
+            var post = client.send(HttpRequest.newBuilder(URI.create(base + Exporter.METRICS_PATH))
                     .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
-            assertEquals(405, post.statusCode());
-            assertEquals("GET", post.headers().firstValue("Allow").orElseThrow());
+            assertEquals(Exporter.STATUS_METHOD_NOT_ALLOWED, post.statusCode());
+            assertEquals(Exporter.METHOD_GET,
+                    post.headers().firstValue(Exporter.HEADER_ALLOW).orElseThrow());
             assertEquals(1, calls.get());
         } finally {
             server.stop(0);
@@ -133,7 +135,8 @@ class ExporterTest {
     }
 
     private static Exporter exporter(int cacheSeconds, Exporter.Measurement measurement) {
-        return new Exporter(new Config(9798, 90, cacheSeconds, "", "speedtest"), measurement);
+        return new Exporter(new Config(Config.DEFAULT_PORT, Config.DEFAULT_TIMEOUT_SECONDS, cacheSeconds,
+                Config.DEFAULT_SERVER, Config.DEFAULT_BINARY), measurement);
     }
 
     private static HttpResponse<String> get(HttpClient client, String url) throws Exception {
