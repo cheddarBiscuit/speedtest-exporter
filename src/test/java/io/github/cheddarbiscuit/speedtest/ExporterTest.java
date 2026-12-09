@@ -133,7 +133,8 @@ class ExporterTest {
     }
 
     private static Exporter exporter(int cacheSeconds, Exporter.Measurement measurement) {
-        return new Exporter(new Config(9798, 90, cacheSeconds, "", "speedtest"), measurement);
+        return new Exporter(new Config(Config.DEFAULT_PORT, Config.DEFAULT_TIMEOUT_SECONDS, cacheSeconds,
+                Config.DEFAULT_SERVER, Config.DEFAULT_BINARY), measurement);
     }
 
     private static HttpResponse<String> get(HttpClient client, String url) throws Exception {

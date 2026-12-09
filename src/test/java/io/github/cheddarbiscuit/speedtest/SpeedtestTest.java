@@ -65,7 +65,7 @@ class SpeedtestTest {
         assertThrows(IOException.class, () -> cli("exit 1\n", "", 2).run());
         assertThrows(IOException.class, () -> cli("echo unofficial\n", "", 2).checkBinary());
         assertThrows(IOException.class,
-                () -> new Speedtest(new Config(9798, 1, 0, "", directory.resolve("missing").toString())).run());
+                () -> new Speedtest(new Config(Config.DEFAULT_PORT, 1, 0, Config.DEFAULT_SERVER, directory.resolve("missing").toString())).run());
     }
 
     @Test
@@ -86,6 +86,6 @@ class SpeedtestTest {
         Path binary = directory.resolve("speedtest");
         Files.writeString(binary, "#!/bin/sh\n" + body);
         Files.setPosixFilePermissions(binary, PosixFilePermissions.fromString("rwx------"));
-        return new Speedtest(new Config(9798, timeout, 0, server, binary.toString()));
+        return new Speedtest(new Config(Config.DEFAULT_PORT, timeout, 0, server, binary.toString()));
     }
 }
