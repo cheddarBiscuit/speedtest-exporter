@@ -15,13 +15,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 class SpeedtestTest {
     static final String RESULT = """
-            {"%s":"%s","%s":{"%s":1234},"%s":{"%s":0.5,"%s":12.3},
-             "%s":{"%s":12500000},"%s":{"%s":2500000}}
-            """.formatted(Speedtest.FIELD_TYPE, Speedtest.TYPE_RESULT,
-            Speedtest.FIELD_SERVER, Speedtest.FIELD_ID,
-            Speedtest.FIELD_PING, Speedtest.FIELD_JITTER, Speedtest.FIELD_LATENCY,
-            Speedtest.FIELD_DOWNLOAD, Speedtest.FIELD_BANDWIDTH,
-            Speedtest.FIELD_UPLOAD, Speedtest.FIELD_BANDWIDTH);
+            {"type":"result","server":{"id":1234},"ping":{"jitter":0.5,"latency":12.3},
+             "download":{"bandwidth":12500000},"upload":{"bandwidth":2500000}}
+            """;
 
     @TempDir
     Path directory;
@@ -33,9 +29,8 @@ class SpeedtestTest {
 
     @Test
     void rejectsErrorsMissingFieldsAndInvalidMeasurements() {
-        for (String invalid : List.of("not json", "null", "[]", "{}", "{\"" + Speedtest.FIELD_TYPE + "\":\"log\"}",
-                "{\"" + Speedtest.FIELD_ERROR + "\":\"socket failure\"}",
-                RESULT.replace("\"" + Speedtest.FIELD_BANDWIDTH + "\":12500000", ""),
+        for (String invalid : List.of("not json", "null", "[]", "{}", "{\"type\":\"log\"}",
+                "{\"error\":\"socket failure\"}", RESULT.replace("\"bandwidth\":12500000", ""),
                 RESULT.replace("12.3", "-1"), RESULT.replace("12.3", "\"NaN\""),
                 RESULT.replace("12.3", "1e309"), RESULT.replace("12500000", "1e308"))) {
             assertThrows(IllegalArgumentException.class, () -> Speedtest.parse(invalid));
@@ -47,20 +42,19 @@ class SpeedtestTest {
     void invokesOfficialCliWithSeparateArgumentsAndOptionalServer() throws Exception {
         Path arguments = directory.resolve("arguments");
         Speedtest cli = cli("""
-                if [ "$1" = "%s" ]; then
-                  echo "%s"
+                if [ "$1" = "--version" ]; then
+                  echo "Speedtest by Ookla"
                   exit 0
                 fi
                 printf '%%s\\n' "$@" > '%s'
                 cat <<'RESULT'
                 %s
                 RESULT
-                """.formatted(Speedtest.VERSION_FLAG, Speedtest.VERSION_BANNER, arguments, RESULT), "42", 2);
+                """.formatted(arguments, RESULT), "42", 2);
         cli.checkBinary();
         assertTrue(cli.run().up());
-        var expected = new java.util.ArrayList<>(Speedtest.RUN_ARGS);
-        expected.add(Speedtest.SERVER_ID_ARG + "42");
-        assertEquals(expected, Files.readAllLines(arguments));
+        assertEquals(List.of("--format=json", "--progress=no", "--accept-license",
+                "--accept-gdpr", "--server-id=42"), Files.readAllLines(arguments));
 
         assertTrue(cli("cat <<'RESULT'\n" + RESULT + "\nRESULT\n", "", 2).run().up());
     }
