@@ -16,7 +16,7 @@ updates:
     groups:
       java-images:
         patterns: ['maven', 'eclipse-temurin']
-    # The project targets Java 17; move JDK versions deliberately, not via PRs.
+    # The project targets Java 25 (LTS); move JDK versions deliberately, not via PRs.
     ignore:
       - dependency-name: eclipse-temurin
         update-types: ['version-update:semver-major']
