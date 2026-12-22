@@ -1,11 +1,11 @@
-FROM maven:3-eclipse-temurin-25 AS build
+FROM maven:3-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY pom.xml .
 RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
 COPY src src
 RUN mvn --batch-mode --no-transfer-progress -DskipTests package
 
-FROM eclipse-temurin:25-jre
+FROM eclipse-temurin:27-jre
 ARG TARGETARCH
 ARG SPEEDTEST_VERSION=1.3.0
 ARG SPEEDTEST_SHA256_AMD64=e0ab79b62393c1d8950ac35cbf49385544b7bc515b6d2c354475dbccca055a7d
