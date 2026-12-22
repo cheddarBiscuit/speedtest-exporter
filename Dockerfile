@@ -5,11 +5,11 @@ RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
 COPY src src
 RUN mvn --batch-mode --no-transfer-progress -DskipTests package
 
-FROM eclipse-temurin:25-jre
+FROM eclipse-temurin:27-jre
 ARG TARGETARCH
-ARG SPEEDTEST_VERSION=1.2.0
-ARG SPEEDTEST_SHA256_AMD64=5690596c54ff9bed63fa3732f818a05dbc2db19ad36ed68f21ca5f64d5cfeeb7
-ARG SPEEDTEST_SHA256_ARM64=3953d231da3783e2bf8904b6dd72767c5c6e533e163d3742fd0437affa431bd3
+ARG SPEEDTEST_VERSION=1.3.0
+ARG SPEEDTEST_SHA256_AMD64=e0ab79b62393c1d8950ac35cbf49385544b7bc515b6d2c354475dbccca055a7d
+ARG SPEEDTEST_SHA256_ARM64=ef97c6f3c3717744e71ea986452599251c2f66105b84186fe7a364ebcb2279a6
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*

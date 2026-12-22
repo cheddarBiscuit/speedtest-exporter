@@ -1,6 +1,6 @@
 # Speedtest Exporter
 
-A Java 25 Prometheus exporter inspired by
+A Java 27 Prometheus exporter inspired by
 [MiguelNdeCarvalho/speedtest-exporter](https://github.com/MiguelNdeCarvalho/speedtest-exporter).
 It runs the official Ookla Speedtest CLI on demand and preserves the upstream
 metric names and configuration. No Python runtime is needed.
@@ -20,7 +20,7 @@ Speedtest CLI, which is not covered by this license.
 
 ## Build and run
 
-Requirements: JDK 25+, Maven 3.6.3+, and the
+Requirements: JDK 27+, Maven 3.9.0+, and the
 [official Ookla Speedtest CLI](https://www.speedtest.net/apps/cli) installed on
 `PATH` (not the Python `speedtest-cli` package).
 
